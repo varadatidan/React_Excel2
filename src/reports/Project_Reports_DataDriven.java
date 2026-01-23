@@ -72,24 +72,14 @@ public class Project_Reports_DataDriven extends Project_Reports {
         test = extent.createTest(testCaseID + ": " + projName, "Scenario: " + expectedResult);
 
         try {
-            // 1. INITIAL NAVIGATION & LOGIN HANDLING
-            // Trigger the URL to start the MSAL Login process
-            driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects");
-			/*
-			 * driver.findElement(By.cssSelector(
-			 * "#tilesHolder > div:nth-child(1) > div > div > div > div.table-cell.text-left.content > div:nth-child(2)"
-			 * )).click();
-			 * 
-			 * driver.findElement(By.cssSelector("button[data-slot='button']")).click();
-			 * Thread.sleep(2000);
-			 * 
-			 * // WAITING FOR LOGIN: Sleep 8 seconds as requested to allow MSAL to auto-sign
-			 * in Thread.sleep(8000);
-			 */
-            Thread.sleep(8000);
-            // RE-NAVIGATE: Ensure we are definitely on the Admin Projects page after login
-            driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects");
-            
+            String projectUrl = "https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects";
+
+        	 driver.get(projectUrl);
+             Thread.sleep(8000);
+
+             if (!driver.getCurrentUrl().contains("admin/projects")) {
+                 driver.get(projectUrl); // hit again
+             }
             // 2. Start Automation Flow
             clickSidebarItem(driver, "Projects");
             addProj(driver);

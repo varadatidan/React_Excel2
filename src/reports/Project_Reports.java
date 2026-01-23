@@ -11,7 +11,7 @@ import javax.swing.JOptionPane;
 import org.openqa.selenium.*;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
-import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.interactions.Actions; 
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.ITestResult;
@@ -26,82 +26,75 @@ public class Project_Reports {
     protected WebDriver driver;
     protected WebDriverWait wait;
     protected JavascriptExecutor js;
-    protected ExtentReports extent;
+    
+    // --- CHANGED: Static variables to share Report across multiple tests ---
+    protected static ExtentReports extent;
+    protected static String reportDir;
+    
+    // Instance variable for the specific test method being run
     protected ExtentTest test;
-    protected String reportDir;
 
+    // ==========================================================
+    // 1. REPORT SETUP (Runs ONCE for the whole batch)
+    // ==========================================================
     @BeforeSuite
-    public void setupReport() {
+    public void setupSuite() {
         String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-        reportDir = System.getProperty("user.dir") + "/Reports/ProjectCreation_" + timestamp;
+        
+        // Create a single folder for this entire execution run
+        reportDir = System.getProperty("user.dir") + "/Reports/Execution_" + timestamp;
         new File(reportDir + "/screenshots").mkdirs();
 
-        ExtentSparkReporter reporter = new ExtentSparkReporter(reportDir + "/ProjectCreationReport.html");
+        ExtentSparkReporter reporter = new ExtentSparkReporter(reportDir + "/Combined_Report.html");
         reporter.config().setDocumentTitle("ResIQ Automation Report");
-        reporter.config().setReportName("Project Creation Automation");
+        reporter.config().setReportName("Combined Execution Results");
 
         extent = new ExtentReports();
         extent.attachReporter(reporter);
         extent.setSystemInfo("Tester", System.getProperty("user.name"));
         extent.setSystemInfo("Browser", "System Edge");
+        extent.setSystemInfo("Mode", "Combined Suite Execution");
     }
 
+    // ==========================================================
+    // 2. BROWSER SETUP (Runs before EACH test class)
+    // ==========================================================
     @BeforeClass
     public void setupBrowser() {
-        // ============================================================
-        // 1. OFFLINE FIX: Check for manual driver FIRST
-        // ============================================================
-        File localDriver = new File("msedgedriver.exe");
-        if (localDriver.exists()) {
-            System.setProperty("webdriver.edge.driver", localDriver.getAbsolutePath());
-            // System.out.println("✅ Found local driver: " + localDriver.getAbsolutePath());
-        } else {
-            // If missing, warn the user because offline download will fail
-            JOptionPane.showMessageDialog(null, 
-                "⚠️ Warning: 'msedgedriver.exe' not found in this folder.\n\n" +
-                "If you are OFFLINE, the app will crash because it cannot download the driver.\n" +
-                "Please place the driver in the same folder as this App.", 
-                "Driver Missing", JOptionPane.WARNING_MESSAGE);
-        }
-
-        // 2. Configure Edge Options
-        EdgeOptions options = new EdgeOptions();
-        options.addArguments("--remote-allow-origins=*");
-        options.addArguments("--start-maximized");
-
-        // 3. Dynamic User Profile (Finds the current user's Edge)
-        String userHome = System.getProperty("user.home");
-        String edgeDataPath = userHome + "\\AppData\\Local\\Microsoft\\Edge\\User Data";
-        
-        File profileDir = new File(edgeDataPath);
-        if (profileDir.exists()) {
-            options.addArguments("user-data-dir=" + edgeDataPath);
-            options.addArguments("profile-directory=Default"); 
-        }
-
         try {
-            // 4. Initialize Driver
+            // 1. Check for manual driver
+            File localDriver = new File("msedgedriver.exe");
+            if (localDriver.exists()) {
+                System.setProperty("webdriver.edge.driver", localDriver.getAbsolutePath());
+            } else {
+                 System.clearProperty("webdriver.edge.driver");
+            }
+
+            // 2. Configure Options
+            EdgeOptions options = new EdgeOptions();
+            options.addArguments("--remote-allow-origins=*");
+            options.addArguments("--start-maximized");
+
+            // 3. Launch
             driver = new EdgeDriver(options);
             
             wait = new WebDriverWait(driver, Duration.ofSeconds(10));
             js = (JavascriptExecutor) driver;
             driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-            
-        } catch (SessionNotCreatedException e) {
-            String msg = "Failed to launch Edge.\nPlease CLOSE ALL OPEN EDGE WINDOWS and try again.";
-            JOptionPane.showMessageDialog(null, msg, "Browser Locked", JOptionPane.ERROR_MESSAGE);
-            throw e;
+
         } catch (Exception e) {
-            // This is where your DNS error is caught
+            e.printStackTrace();
             JOptionPane.showMessageDialog(null, 
-                "Launch Error:\n" + e.getMessage() + "\n\nCHECK: Is 'msedgedriver.exe' in the folder?", 
-                "Launch Error", JOptionPane.ERROR_MESSAGE);
-            throw e;
+                "Critical Launch Error:\n" + e.getMessage(), 
+                "Browser Failed", JOptionPane.ERROR_MESSAGE);
+            throw new RuntimeException("Browser failed to start", e);
         }
     }
 
-    // ... (Keep the rest of your cleanup, screenshot, and helper methods exactly as they are) ...
-    // ================= CLEANUP =================
+    // ==========================================================
+    // 3. CLEANUP & REPORTING
+    // ==========================================================
+    
     @AfterMethod
     public void captureAfterEach(ITestResult result) {
         try {
@@ -110,7 +103,7 @@ public class Project_Reports {
                 if (test != null && path != null) 
                     test.fail(result.getThrowable(), MediaEntityBuilder.createScreenCaptureFromPath(path).build());
             } else if (result.getStatus() == ITestResult.SUCCESS) {
-                if (test != null) test.pass("Test passed");
+                if (test != null) test.pass("Test passed successfully");
             }
         } catch (Exception e) {
             System.err.println("Screenshot issue: " + e.getMessage());
@@ -120,12 +113,19 @@ public class Project_Reports {
     @AfterClass(alwaysRun = true)
     public void tearDown() {
         if (driver != null) driver.quit();
+        // NOTE: We do NOT flush extent here anymore. We wait for the Suite to finish.
+    }
+
+    @AfterSuite
+    public void tearDownSuite() {
+        // Save the single combined report after ALL tests are done
         if (extent != null) extent.flush();
     }
 
     public String takeScreenshot(String name) {
         try {
             TakesScreenshot ts = (TakesScreenshot) driver;
+            // Use the static reportDir so all screenshots go to the same folder
             String path = reportDir + "/screenshots/" + name + ".png";
             File src = ts.getScreenshotAs(OutputType.FILE);
             File dest = new File(path);
@@ -135,7 +135,7 @@ public class Project_Reports {
         } catch (IOException e) { return null; }
     }
     
-    // (Paste your Helper Methods like clickSidebarItem here...)
+    // --- HELPER METHODS (Standard) ---
     public static void clickSidebarItem(WebDriver driver, String menuName) {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         List<WebElement> menuItems = driver.findElements(By.xpath("//ul[@data-sidebar='menu-sub']//span | //ul[@data-sidebar='menu']//span"));
@@ -147,6 +147,7 @@ public class Project_Reports {
             }
         }
     }
+    
     public static void addProj(WebDriver driver) { new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.elementToBeClickable(By.cssSelector("#add-project-btn"))).click(); }
     public static void clckClient(WebDriver driver) { driver.findElement(By.xpath("//button[.//span[normalize-space()='-- Select Client --']]")).click(); }
     public static void searClient(WebDriver driver, String clientName) { driver.findElement(By.xpath("//input[@placeholder='Search...']")).sendKeys(clientName, Keys.TAB, Keys.ENTER); }
@@ -154,7 +155,6 @@ public class Project_Reports {
     public static void selectCustomDropdown(WebDriver driver, String optionText) { new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.elementToBeClickable(By.xpath("//div[contains(@class,'max-h-[300px]')]//button[span[text()='" + optionText + "']]"))).click(); }
     public static void clckPart(WebDriver driver) { driver.findElement(By.xpath("//button[.//span[normalize-space()='-- Select Partner --']]")).click(); }
     public static void clckStat(WebDriver driver) { driver.findElement(By.xpath("//button[.//span[normalize-space()='-- Select Status --']]")).click(); }
-
     public static void clckProjCat(WebDriver driver) { driver.findElement(By.xpath("//button[.//span[normalize-space()='-- Select Category --']]")).click(); }
     public static void clckProjMang(WebDriver driver) { driver.findElement(By.xpath("//button[.//span[normalize-space()='-- Select Manager --']]")).click(); }
     public static void searchManager(WebDriver driver, String managerName) { driver.findElement(By.xpath("//input[@placeholder='Search...']")).sendKeys(managerName, Keys.TAB, Keys.ENTER); }
