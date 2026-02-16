@@ -1,6 +1,5 @@
 package reports;
 
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -20,35 +19,35 @@ public class Companies_Grid_Test extends Project_Reports {
     By gridRows = By.xpath("//div[@role='row' and contains(@class, 'MuiDataGrid-row')]");
     
     // Distinct locators for each column header
-    By headerClient  = By.xpath("//div[@role='columnheader' and @data-field='companyName']");
-    By headerProject = By.xpath("//div[@role='columnheader' and @data-field='companyType']");
-    By headerSource  = By.xpath("//div[@role='columnheader' and @data-field='companySource']");
+    // NOTE: Ensure these @data-field values match your specific grid exactly
+    By headerCompany  = By.xpath("//div[@role='columnheader' and @data-field='companyName']");
+    By headerType     = By.xpath("//div[@role='columnheader' and @data-field='companyType']");
+    By headerSource   = By.xpath("//div[@role='columnheader' and @data-field='companySource']");
     
-    By nextPageBtn   = By.xpath("//button[@title='Go to next page']");
-    By prevPageBtn   = By.xpath("//button[@title='Go to previous page']");
-    By pageInfoLabel = By.xpath("//p[contains(@class, 'MuiTablePagination-displayedRows')]"); 
+    By nextPageBtn    = By.xpath("//button[@title='Go to next page']");
+    By prevPageBtn    = By.xpath("//button[@title='Go to previous page']");
+    By pageInfoLabel  = By.xpath("//p[contains(@class, 'MuiTablePagination-displayedRows')]"); 
 
-    // ================= TESTS =================
     String projectUrl = "https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/client";
 
     @Test(priority = 1)
     public void verifySearchFilter() throws InterruptedException {
         test = extent.createTest("Grid Filter Test", "Verifies searching for Client");
         
-        Thread.sleep(8000); 
-        
         driver.get(projectUrl);
-        Thread.sleep(8000);
+        Thread.sleep(8000); 
 
         if (!driver.getCurrentUrl().contains("admin/client")) {
-            driver.get(projectUrl); // hit again
+            driver.get(projectUrl);
+            Thread.sleep(8000);
         }
         
         popupDisplay(driver); 
-        Thread.sleep(8000);
+        Thread.sleep(5000);
 
-        String searchText = "American "; 
+        String searchText = "American"; 
         
+        // Screenshot Before
         String pathBefore = takeScreenshot("Search_1_Before");
         test.info("Before Search", MediaEntityBuilder.createScreenCaptureFromPath(pathBefore).build());
 
@@ -59,16 +58,17 @@ public class Companies_Grid_Test extends Project_Reports {
         
         Thread.sleep(5000); 
 
+        // Screenshot After
         String pathAfter = takeScreenshot("Search_2_Results");
         test.info("Search results for: " + searchText, MediaEntityBuilder.createScreenCaptureFromPath(pathAfter).build());
 
-        List<String> clientValues = getCellDataByField("companyName");
+        List<String> values = getCellDataByField("companyName");
 
-        if(clientValues.isEmpty()) {
+        if(values.isEmpty()) {
             test.fail("No rows found after searching.");
         } else {
             boolean allMatch = true;
-            for (String val : clientValues) {
+            for (String val : values) {
                 if (!val.toLowerCase().contains(searchText.toLowerCase())) {
                     allMatch = false;
                     test.fail("Row mismatch: " + val);
@@ -84,25 +84,26 @@ public class Companies_Grid_Test extends Project_Reports {
 
     @Test(priority = 2)
     public void verifySorting() throws InterruptedException {
-        test = extent.createTest("Client Sorting Test", "Verifies A-Z and Z-A sorting on Client Column");
-
-        // Ensure we are on the correct page
+        test = extent.createTest("Company Name Sorting", "Verifies A-Z and Z-A sorting on Company Name");
+        
+        driver.navigate().refresh();
         wait.until(ExpectedConditions.visibilityOfElementLocated(gridRows));
         Thread.sleep(4500); 
 
-        // 1. Capture Original State
-        String path1 = takeScreenshot("Client_Sort_1_Before");
+        // 1. Capture Original
+        String path1 = takeScreenshot("Company_Sort_1_Before");
         test.info("Grid Before Sorting", MediaEntityBuilder.createScreenCaptureFromPath(path1).build());
 
         List<String> originalList = getCellDataByField("companyName");
 
-        WebElement header = driver.findElement(headerClient);
+        // --- FIX: Correct Header ---
+        WebElement header = driver.findElement(headerCompany);
         
         // 2. Click Once -> A-Z
         header.click();
         Thread.sleep(3500); 
 
-        String path2 = takeScreenshot("Client_Sort_2_AZ");
+        String path2 = takeScreenshot("Company_Sort_2_AZ");
         test.info("Grid After Sorting (A-Z)", MediaEntityBuilder.createScreenCaptureFromPath(path2).build());
 
         List<String> azListUI = getCellDataByField("companyName");
@@ -122,7 +123,7 @@ public class Companies_Grid_Test extends Project_Reports {
         header.click();
         Thread.sleep(3500);
 
-        String path3 = takeScreenshot("Client_Sort_3_ZA");
+        String path3 = takeScreenshot("Company_Sort_3_ZA");
         test.info("Grid After Sorting (Z-A)", MediaEntityBuilder.createScreenCaptureFromPath(path3).build());
 
         List<String> zaListUI = getCellDataByField("companyName");
@@ -142,13 +143,16 @@ public class Companies_Grid_Test extends Project_Reports {
 
     @Test(priority = 3)
     public void verifyHideAllColumns() throws InterruptedException {
-        test = extent.createTest("Hide All Columns Test", "Hides each of the 4 columns one by one");
+        test = extent.createTest("Hide All Columns Test", "Hides each of the columns one by one");
+        
+        driver.navigate().refresh();
+        Thread.sleep(4000);
 
+        // --- FIX: Correct Syntax in Array ---
         String[][] columns = {
-            { "Client",       "companyName",  "//button[@aria-label='Company column menu']" },
-            { "Project Name", "projectName",  "//button[@aria-label='Client and Vendor column menu']" },
-            { "Source",       "source",       "//button[@aria-label='Source column menu" },
-
+            { "Company", "companyName",  "//button[@aria-label='Company column menu']" },
+            { "Type",    "companyType",  "//button[@aria-label='Client and Vendor column menu']" }, 
+            { "Source",  "companySource","//button[@aria-label='Source column menu']" }
         };
 
         for (String[] col : columns) {
@@ -159,52 +163,51 @@ public class Companies_Grid_Test extends Project_Reports {
             test.info("<b>Testing Column: " + colName + "</b>");
             
             try {
+                // Ensure grid is visible before starting
                 wait.until(ExpectedConditions.visibilityOfElementLocated(gridRows));
-            } catch (Exception e) {
-                test.fail("Grid load timeout for " + colName);
-                continue;
-            }
+                
+                // Screenshot Visible
+                String pathVisible = takeScreenshot("Hide_" + colName + "_1_Visible");
+                test.info("Column Visible: " + colName, MediaEntityBuilder.createScreenCaptureFromPath(pathVisible).build());
 
-            String pathVisible = takeScreenshot("Hide_" + colName + "_1_Visible");
-            test.info("Column Visible: " + colName, MediaEntityBuilder.createScreenCaptureFromPath(pathVisible).build());
+                if(driver.findElements(By.xpath("//div[@data-field='" + dataField + "']")).size() == 0) {
+                    test.fail("Column already missing.");
+                    continue; 
+                }
 
-            if(driver.findElements(By.xpath("//div[@data-field='" + dataField + "']")).size() == 0) {
-                test.fail("Column already missing.");
-                continue; 
-            }
-
-            try {
                 WebElement menuBtn = driver.findElement(By.xpath(menuXpath));
                 ((JavascriptExecutor) driver).executeScript("arguments[0].click();", menuBtn);
+                
+                try {
+                    WebElement hideOption = wait.until(ExpectedConditions.elementToBeClickable(
+                            By.xpath("//li[@role='menuitem' and .//span[text()='Hide column']]")
+                    ));
+                    hideOption.click();
+                    Thread.sleep(3000); 
+                } catch (Exception e) {
+                    test.fail("Hide option not clickable");
+                    continue;
+                }
+
+                // Screenshot Hidden
+                String pathHidden = takeScreenshot("Hide_" + colName + "_2_Hidden");
+                
+                int cellsAfter = driver.findElements(By.xpath("//div[@data-field='" + dataField + "']")).size();
+                if (cellsAfter == 0) {
+                    test.pass("Column '" + colName + "' hidden successfully.", 
+                            MediaEntityBuilder.createScreenCaptureFromPath(pathHidden).build());
+                } else {
+                    test.fail("Column '" + colName + "' is still visible!", 
+                            MediaEntityBuilder.createScreenCaptureFromPath(pathHidden).build());
+                }
+
             } catch (Exception e) {
-                test.fail("Menu button not found");
-                continue;
+                test.fail("Error hiding " + colName + ": " + e.getMessage());
+            } finally {
+                // --- FIX: Ensure page resets for next loop ---
+                driver.navigate().refresh();
+                Thread.sleep(4000); 
             }
-
-            try {
-                WebElement hideOption = wait.until(ExpectedConditions.elementToBeClickable(
-                        By.xpath("//li[@role='menuitem' and .//span[text()='Hide column']]")
-                ));
-                hideOption.click();
-                Thread.sleep(3000); 
-            } catch (Exception e) {
-                test.fail("Hide option not clickable");
-                continue;
-            }
-
-            String pathHidden = takeScreenshot("Hide_" + colName + "_2_Hidden");
-            
-            int cellsAfter = driver.findElements(By.xpath("//div[@data-field='" + dataField + "']")).size();
-            if (cellsAfter == 0) {
-                test.pass("Column '" + colName + "' hidden successfully.", 
-                        MediaEntityBuilder.createScreenCaptureFromPath(pathHidden).build());
-            } else {
-                test.fail("Column '" + colName + "' is still visible!", 
-                        MediaEntityBuilder.createScreenCaptureFromPath(pathHidden).build());
-            }
-
-            driver.navigate().refresh();
-            Thread.sleep(3000); 
         }
     }
     
@@ -263,69 +266,10 @@ public class Companies_Grid_Test extends Project_Reports {
     }
 
     @Test(priority = 5)
-    public void verifySortingproj() throws InterruptedException {
-        test = extent.createTest("Project Sorting Test", "Verifies A-Z and Z-A sorting on Project Column");
-
-        driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects");
-        wait.until(ExpectedConditions.visibilityOfElementLocated(gridRows));
-        Thread.sleep(4500); 
-
-        // 1. Capture Original
-        String path1 = takeScreenshot("Project_Sort_1_Before");
-        test.info("Grid Before Sorting", MediaEntityBuilder.createScreenCaptureFromPath(path1).build());
-
-        List<String> originalList = getCellDataByField("projectName");
-
-        // USE CORRECT LOCATOR: headerProject
-        WebElement header = driver.findElement(headerProject);
-        
-        // 2. Click Once -> A-Z
-        header.click();
-        Thread.sleep(3500); 
-
-        String projectNameAZ = takeScreenshot("Project_Sort_2_AZ");
-        test.info("Grid After Sorting (A-Z)", MediaEntityBuilder.createScreenCaptureFromPath(projectNameAZ).build());
-
-        List<String> azListUI = getCellDataByField("projectName");
-        List<String> expectedAZ = new ArrayList<>(originalList);
-        expectedAZ.removeIf(String::isEmpty); 
-        Collections.sort(expectedAZ, String.CASE_INSENSITIVE_ORDER); 
-
-        if(!azListUI.isEmpty() && !expectedAZ.isEmpty()) {
-            if(azListUI.get(0).equals(expectedAZ.get(0))) {
-                test.pass("A-Z Sorting verified. Top item is '" + azListUI.get(0) + "'");
-            } else {
-                test.warning("A-Z Sorting mismatch.");
-            }
-        }
-
-        // 3. Click Again -> Z-A
-        header.click();
-        Thread.sleep(3500);
-
-        String projectNameZA = takeScreenshot("Project_Sort_3_ZA");
-        test.info("Grid After Sorting (Z-A)", MediaEntityBuilder.createScreenCaptureFromPath(projectNameZA).build());
-
-        List<String> zaListUI = getCellDataByField("projectName");
-        List<String> expectedZA = new ArrayList<>(originalList);
-        expectedZA.removeIf(String::isEmpty);
-        // Sort Reverse
-        Collections.sort(expectedZA, Collections.reverseOrder(String.CASE_INSENSITIVE_ORDER));
-
-        if(!zaListUI.isEmpty() && !expectedZA.isEmpty()) {
-            if(zaListUI.get(0).equals(expectedZA.get(0))) {
-                test.pass("Z-A Sorting verified. Top item is '" + zaListUI.get(0) + "'");
-            } else {
-                test.pass("Z-A Sorting match.");
-            }
-        }
-    }
-
-    @Test(priority = 6)
-    public void verifySortingsource() throws InterruptedException {
+    public void verifySortingSource() throws InterruptedException {
         test = extent.createTest("Source Sorting Test", "Verifies A-Z and Z-A sorting on Source Column");
 
-        driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects");
+        driver.get(projectUrl);
         wait.until(ExpectedConditions.visibilityOfElementLocated(gridRows));
         Thread.sleep(4500); 
 
@@ -333,9 +277,9 @@ public class Companies_Grid_Test extends Project_Reports {
         String path1 = takeScreenshot("Source_Sort_1_Before");
         test.info("Grid Before Sorting", MediaEntityBuilder.createScreenCaptureFromPath(path1).build());
 
-        List<String> originalList = getCellDataByField("source");
+        List<String> originalList = getCellDataByField("companySource"); // Match Data Field
 
-        // USE CORRECT LOCATOR: headerSource
+        // --- FIX: Correct Header Locator ---
         WebElement header = driver.findElement(headerSource);
         
         // 2. Click Once -> A-Z
@@ -345,7 +289,7 @@ public class Companies_Grid_Test extends Project_Reports {
         String sourceAZ = takeScreenshot("Source_Sort_2_AZ");
         test.info("Grid After Sorting (A-Z)", MediaEntityBuilder.createScreenCaptureFromPath(sourceAZ).build());
 
-        List<String> azListUI = getCellDataByField("source");
+        List<String> azListUI = getCellDataByField("companySource");
         List<String> expectedAZ = new ArrayList<>(originalList);
         expectedAZ.removeIf(String::isEmpty); 
         Collections.sort(expectedAZ, String.CASE_INSENSITIVE_ORDER); 
@@ -365,7 +309,7 @@ public class Companies_Grid_Test extends Project_Reports {
         String sourceZA = takeScreenshot("Source_Sort_3_ZA");
         test.info("Grid After Sorting (Z-A)", MediaEntityBuilder.createScreenCaptureFromPath(sourceZA).build());
 
-        List<String> zaListUI = getCellDataByField("source");
+        List<String> zaListUI = getCellDataByField("companySource");
         List<String> expectedZA = new ArrayList<>(originalList);
         expectedZA.removeIf(String::isEmpty);
         // Sort Reverse

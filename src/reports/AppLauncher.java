@@ -55,6 +55,9 @@ public class AppLauncher {
         listModel.addElement(new TestListItem("2. Count Projects Per Client"));
         listModel.addElement(new TestListItem("3. Grid UI Validation"));
 
+        listModel.addElement(new TestListItem("4. Resource Count Test"));       
+        listModel.addElement(new TestListItem("5. Companies Grid Test"));  
+        listModel.addElement(new TestListItem("6. Resources Grid Test"));
         listTests = new JList<>(listModel);
         listTests.setSelectionMode(ListSelectionModel.SINGLE_SELECTION); 
         listTests.setVisibleRowCount(4);
@@ -142,18 +145,39 @@ public class AppLauncher {
                     
                     List<XmlClass> classes = new ArrayList<>();
                     
+                 // --- Inside btnRun Action Listener ---
+
                     for (int i = 0; i < listModel.size(); i++) {
                         TestListItem item = listModel.get(i);
                         if (item.isSelected()) {
                             String name = item.toString();
+
+                            // EXISTING MAPPING
                             if (name.contains("Create Projects")) {
                                 classes.add(new XmlClass(Project_Reports_DataDriven.class));
                             } 
                             else if (name.contains("Count Projects")) {
                                 classes.add(new XmlClass(Project_Count_Test.class));
                             }
-                            else if (name.contains("Grid UI")) {
+                            else if (name.contains("Grid UI Validation")) {
                                 classes.add(new XmlClass(Project_Grid_Test.class));
+                            }
+
+                            // --- ADD YOUR NEW MAPPING HERE ---
+                            
+                            // Mapping for Resource Count
+                            else if (name.contains("Resource Count")) { 
+                                classes.add(new XmlClass(Resource_CountTest.class)); 
+                            }
+
+                            // Mapping for Companies Grid
+                            else if (name.contains("Companies Grid")) { 
+                                classes.add(new XmlClass(Companies_Grid_Test.class)); 
+                            }
+
+                            // Mapping for Resources Grid
+                            else if (name.contains("Resources Grid")) { 
+                                classes.add(new XmlClass(Resources_Grid_Test.class)); 
                             }
                         }
                     }
@@ -214,7 +238,12 @@ public class AppLauncher {
             if (item.isSelected()) {
                 anySelected = true;
                 String name = item.toString();
-                if (name.contains("Create Projects") || name.contains("Count Projects")) {
+                
+                // Add "Resource Count" here because it needs the Excel file
+                if (name.contains("Create Projects") || 
+                    name.contains("Count Projects") || 
+                    name.contains("Resource Count")) { 
+                    
                     excelRequired = true;
                 }
             }
