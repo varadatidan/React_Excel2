@@ -47,7 +47,7 @@ public class Project_Grid_Test extends Project_Reports {
         popupDisplay(driver); 
         Thread.sleep(8000);
 
-        String searchText = "American Board of Ophthalmology"; 
+        String searchText = "American "; 
         
         String pathBefore = takeScreenshot("Search_1_Before");
         test.info("Before Search", MediaEntityBuilder.createScreenCaptureFromPath(pathBefore).build());
@@ -87,7 +87,6 @@ public class Project_Grid_Test extends Project_Reports {
         test = extent.createTest("Client Sorting Test", "Verifies A-Z and Z-A sorting on Client Column");
 
         // Ensure we are on the correct page
-        driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects");
         wait.until(ExpectedConditions.visibilityOfElementLocated(gridRows));
         Thread.sleep(4500); 
 

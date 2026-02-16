@@ -37,7 +37,7 @@ public class Project_Count_Test extends Project_Reports {
                 finalPath = guiPath;
             } else {
                 // Fallback for Eclipse debugging
-                finalPath = "C:\\Users\\VaradDesai\\Downloads\\CreateProject.xlsx";
+                finalPath = "C:\\Users\\VaradDesai\\OneDrive - Razor Technology, LLC\\Documents\\Create.xlsx";
             }
             
             // 2. Check File Existence
@@ -47,7 +47,7 @@ public class Project_Count_Test extends Project_Reports {
             }
 
             // 3. Read data from "ClientList" sheet
-            return ExcelUtils.getTestData("ClientList", finalPath);
+            return ExcelUtils.getTestData("CompanyList", finalPath);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -62,13 +62,13 @@ public class Project_Count_Test extends Project_Reports {
 
         // 1. Initial Navigation & Login Handling
         if (!driver.getCurrentUrl().contains("admin/projects")) {
-            driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects");
+            driver.get("https://razorreactdemo.azurewebsites.net/admin/projects");
             
             // --- ADDED: Wait for MSAL Login ---
             Thread.sleep(8000); 
             
             // --- ADDED: Re-navigate to ensure correct page ---
-            driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects");
+            driver.get("https://razorreactdemo.azurewebsites.net/admin/projects");
         }
 
         try {
