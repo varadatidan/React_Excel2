@@ -3,19 +3,17 @@
 <suite name="Failed suite [Default suite]" guice-stage="DEVELOPMENT">
   <test thread-count="5" name="Default test(failed)">
     <classes>
-      <class name="reports.Project_Grid_Test">
+      <class name="reports.Companies_Grid_Test">
         <methods>
           <include name="captureAfterEach"/>
-          <include name="verifySearchFilter"/>
           <include name="tearDownSuite"/>
-          <include name="verifySortingsource"/>
           <include name="verifySortingproj"/>
+          <include name="verifySortingsource"/>
           <include name="setupSuite"/>
           <include name="tearDown"/>
           <include name="setupBrowser"/>
-          <include name="verifyPaginationFullTraversal"/>
         </methods>
-      </class> <!-- reports.Project_Grid_Test -->
+      </class> <!-- reports.Companies_Grid_Test -->
     </classes>
   </test> <!-- Default test(failed) -->
 </suite> <!-- Failed suite [Default suite] -->

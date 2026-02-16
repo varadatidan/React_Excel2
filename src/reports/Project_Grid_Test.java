@@ -29,7 +29,7 @@ public class Project_Grid_Test extends Project_Reports {
     By pageInfoLabel = By.xpath("//p[contains(@class, 'MuiTablePagination-displayedRows')]"); 
 
     // ================= TESTS =================
-    String projectUrl = "https://razorreactdemo.azurewebsites.net/admin/projects";
+    String projectUrl = "https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/projects";
 
     @Test(priority = 1)
     public void verifySearchFilter() throws InterruptedException {
@@ -40,7 +40,7 @@ public class Project_Grid_Test extends Project_Reports {
         driver.get(projectUrl);
         Thread.sleep(8000);
 
-        if (!driver.getCurrentUrl().contains("admin/projects")) {
+        if (!driver.getCurrentUrl().contains("admin/users")) {
             driver.get(projectUrl); // hit again
         }
         
