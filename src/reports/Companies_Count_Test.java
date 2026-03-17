@@ -60,15 +60,16 @@ public class Companies_Count_Test extends Project_Reports {
     public void countProjectsPerCompany(String clientName) throws InterruptedException {
         test = extent.createTest("Count Projects: " + clientName);
 
+        
         // 1. Initial Navigation & Login Handling
         if (!driver.getCurrentUrl().contains("admin/client")) {
-            driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/client");
+            driver.get("https://razorreactdemo.azurewebsites.net/admin/client");
             
             // --- ADDED: Wait for MSAL Login ---
             Thread.sleep(8000); 
             
             // --- ADDED: Re-navigate to ensure correct page ---
-            driver.get("https://atresiq-demo-augqbvgzbjgjash3.centralindia-01.azurewebsites.net/admin/client");
+            driver.get("https://razorreactdemo.azurewebsites.net/admin/client");
         }
 
         try {

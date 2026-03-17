@@ -37,7 +37,7 @@ public class Project_Count_Test extends Project_Reports {
                 finalPath = guiPath;
             } else {
                 // Fallback for Eclipse debugging
-                finalPath = "C:\\Users\\VaradDesai\\OneDrive - Razor Technology, LLC\\Documents\\Create.xlsx";
+                finalPath = "C:\\Users\\VaradDesai\\OneDrive - Razor Technology, LLC\\Documents\\CreateProject.xlsx";
             }
             
             // 2. Check File Existence
@@ -47,7 +47,7 @@ public class Project_Count_Test extends Project_Reports {
             }
 
             // 3. Read data from "ClientList" sheet
-            return ExcelUtils.getTestData("CompanyList", finalPath);
+            return ExcelUtils.getTestData("Clientlist", finalPath);
 
         } catch (Exception e) {
             e.printStackTrace();

@@ -59,38 +59,64 @@ public class Project_Reports {
     // ==========================================================
     // 2. BROWSER SETUP (Runs before EACH test class)
     // ==========================================================
+ // ==========================================================
+    // 2. BROWSER SETUP (Runs before EACH test class)
+    // ==========================================================
     @BeforeClass
     public void setupBrowser() {
         try {
-            // 1. Check for manual driver
-            File localDriver = new File("msedgedriver.exe");
-            if (localDriver.exists()) {
-                System.setProperty("webdriver.edge.driver", localDriver.getAbsolutePath());
+            // 1. Manually set the path to msedgedriver.exe in your resources folder
+            String driverPath = System.getProperty("user.dir") + File.separator + "resources" + File.separator + "msedgedriver.exe";
+            File driverFile = new File(driverPath);
+
+            if (driverFile.exists()) {
+                // Force Selenium to use the local driver (v146) to bypass DNS/Side-by-Side errors
+                System.setProperty("webdriver.edge.driver", driverFile.getAbsolutePath());
+                System.out.println("✅ Driver Found: Using " + driverFile.getAbsolutePath());
             } else {
-                 System.clearProperty("webdriver.edge.driver");
+                // Check project root if not in resources
+                File rootDriver = new File("msedgedriver.exe");
+                if(rootDriver.exists()) {
+                    System.setProperty("webdriver.edge.driver", rootDriver.getAbsolutePath());
+                } else {
+                    JOptionPane.showMessageDialog(null, 
+                        "Driver Missing!\nPlease place msedgedriver.exe in the 'resources' folder.", 
+                        "Setup Error", JOptionPane.ERROR_MESSAGE);
+                    throw new RuntimeException("msedgedriver.exe not found.");
+                }
             }
 
             // 2. Configure Options
             EdgeOptions options = new EdgeOptions();
             options.addArguments("--remote-allow-origins=*");
             options.addArguments("--start-maximized");
+            // options.addArguments("--headless=new"); // Uncomment for background execution
 
-            // 3. Launch
+            // 3. Launch with Session Error Handling
             driver = new EdgeDriver(options);
             
-            wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+            wait = new WebDriverWait(driver, Duration.ofSeconds(15));
             js = (JavascriptExecutor) driver;
             driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
 
+            System.out.println("🌐 Browser Session Started Successfully.");
+
         } catch (Exception e) {
             e.printStackTrace();
+            String errorMsg = e.getMessage();
+            
+            // Check for the specific Side-by-Side error
+            if (errorMsg.contains("14001")) {
+                errorMsg = "Side-by-Side Configuration Error (14001).\n" +
+                           "Please install 'vc_redist.x64.exe' and restart your PC.";
+            }
+
             JOptionPane.showMessageDialog(null, 
-                "Critical Launch Error:\n" + e.getMessage(), 
+                "Critical Launch Error:\n" + errorMsg, 
                 "Browser Failed", JOptionPane.ERROR_MESSAGE);
             throw new RuntimeException("Browser failed to start", e);
         }
     }
-
     // ==========================================================
     // 3. CLEANUP & REPORTING
     // ==========================================================

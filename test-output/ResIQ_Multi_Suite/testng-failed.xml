@@ -8,11 +8,12 @@
           <include name="captureAfterEach"/>
           <include name="verifySearchFilter"/>
           <include name="tearDownSuite"/>
-          <include name="verifySortingsource"/>
           <include name="verifySortingproj"/>
+          <include name="verifySortingsource"/>
           <include name="setupSuite"/>
           <include name="tearDown"/>
           <include name="verifySorting"/>
+          <include name="verifyHideAllColumns"/>
           <include name="setupBrowser"/>
           <include name="verifyPaginationFullTraversal"/>
         </methods>
